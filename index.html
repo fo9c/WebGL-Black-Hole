@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Horizon · 网页实时黑洞</title>
+<meta name="description" content="A lightweight, zero-dependency WebGL2 black hole: real light bending, a volumetric turbulent accretion disk, lensed stars, 60 fps in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e9a54a'/%3E%3Cellipse cx='32' cy='34' rx='30' ry='6' fill='%23f6e2b8'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%23000'/%3E%3C/svg%3E">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font:12px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:#e8e6e1}
+  canvas#bh{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  body.dragging canvas#bh{cursor:grabbing}
+  #loading{position:fixed;inset:0;display:grid;place-items:center;color:#777;font-size:13px;letter-spacing:.08em}
+
+  .glass{background:rgba(18,18,20,.62);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 40px rgba(0,0,0,.45);border-radius:14px}
+
+  #panel{position:fixed;right:16px;bottom:16px;width:256px;padding:14px 16px 12px;user-select:none;
+    display:flex;flex-direction:column;max-height:calc(100vh - 32px);box-sizing:border-box}
+  #panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  #panel h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.04em;color:#f3efe6}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  button{all:unset;cursor:pointer;padding:3px 9px;border-radius:999px;font-size:11px;color:#cfcac0;background:rgba(255,255,255,.07);transition:background .2s,color .2s}
+  button:hover{background:rgba(255,255,255,.14);color:#fff}
+  button.on{background:rgba(233,201,138,.18);color:#f6e2b8}
+  #panel .rows{overflow-y:auto;margin-right:-8px;padding-right:8px;scrollbar-width:thin}
+  #panel .rows h3{margin:14px 0 4px;font-size:10.5px;font-weight:600;letter-spacing:.12em;color:#7d786f}
+  #panel .rows h3:first-child{margin-top:2px}
+  #panel.collapsed .rows{display:none}
+  #panel.collapsed header{margin-bottom:0}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+  .row{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:4px;margin:9px 0}
+  .row label{color:#a9a49a}
+  .row output{font-variant-numeric:tabular-nums;color:#f3efe6}
+  .row input{grid-column:1/-1;width:100%;margin:0;-webkit-appearance:none;appearance:none;height:16px;background:transparent;cursor:pointer}
+  .row input::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:linear-gradient(to right,#e9c98a var(--p,50%),rgba(255,255,255,.14) var(--p,50%))}
+  .row input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-5px;border-radius:50%;background:#f6f1e7;box-shadow:0 0 0 3px rgba(233,201,138,.18)}
+  .row input::-moz-range-track{height:2px;background:rgba(255,255,255,.14)}
+  .row input::-moz-range-progress{height:2px;background:#e9c98a}
+  .row input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#f6f1e7}
+  .toggles{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+  .hint{margin:12px 0 2px;color:#6f6a62;font-size:10.5px;line-height:1.6}
+  .hint a{color:#a9a49a}
+
+  #stats{position:fixed;left:16px;top:16px;padding:10px 12px;min-width:150px;font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcac0;pointer-events:none}
+  #stats b{color:#f3efe6;font-weight:600;font-size:18px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+  #stats canvas{display:block;margin-top:6px;width:150px;height:28px}
+  #gizmo{position:fixed;left:16px;bottom:16px;width:84px;height:84px;pointer-events:none}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,8px);padding:8px 14px;font-size:12px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="bh"></canvas>
+<div id="loading">加载中…</div>
+
+<div id="stats" class="glass"><b id="fps">--</b> fps<div id="statsText"></div><canvas id="graph" width="300" height="56"></canvas></div>
+<canvas id="gizmo" width="168" height="168"></canvas>
+<div id="toast" class="glass"></div>
+
+<section id="panel" class="glass">
+  <header>
+    <h2>Event Horizon</h2>
+    <div class="actions">
+      <button id="pause">暂停</button>
+      <button id="reset">复位</button>
+      <button id="fold">收起</button>
+    </div>
+  </header>
+  <div class="rows" id="rows"></div>
+</section>
+
+<script type="module">
+import {Universe,orbitCamera,DISK_INNER,DISK_OUTER} from './scene.js';
+
+const REPO='https://github.com/fo9c/event-horizon';
+const DEG=Math.PI/180;
+// 每个参数：键、名称、最小、最大、步长、默认值、显示格式。字符串为分组标题。
+const DEFS=[
+  '动画',
+  ['flow',      '吸积盘流速',   0,    4,    .05, 1,    v=>v.toFixed(2)+'×'],
+  ['orbit',     '自动环绕',     -5,   5,    .1,  .6,   v=>v.toFixed(1)+'×'],
+  '相机',
+  ['azimuth',   '方位角',       -180, 180,  1,   0,    v=>v.toFixed(0)+'°'],
+  ['elevation', '俯仰角',       -90,  90,   .5,  6,    v=>v.toFixed(1)+'°'],
+  ['distance',  '距离',         10,   120,  .5,  34,   v=>v.toFixed(1)+' M'],
+  ['yaw',       '视线左右',     -60,  60,   .5,  0,    v=>v.toFixed(1)+'°'],
+  ['pitch',     '视线上下',     -45,  45,   .5,  0,    v=>v.toFixed(1)+'°'],
+  ['fov',       '视野',         15,   90,   1,   40,   v=>v+'°'],
+  ['roll',      '画面倾斜',     -180, 180,  1,   0,    v=>v+'°'],
+  '吸积盘',
+  ['inner',     '内边缘半径',   4.5,  12,   .1,  DISK_INNER, v=>v.toFixed(1)+' M'],
+  ['outer',     '外边缘半径',   8,    40,   .5,  DISK_OUTER, v=>v.toFixed(1)+' M'],
+  ['thickness', '厚度',         .2,   3,    .05, 1,    v=>v.toFixed(2)+'×'],
+  ['turbulence','湍流杂乱度',   0,    1,    .01, .7,   v=>Math.round(v*100)+'%'],
+  ['dust',      '外圈尘埃',     0,    1,    .01, .6,   v=>Math.round(v*100)+'%'],
+  ['grain',     '颗粒感',       0,    1,    .01, .5,   v=>Math.round(v*100)+'%'],
+  '光照',
+  ['exposure',  '内区亮度',     .2,   4,    .05, 1.2,  v=>v.toFixed(2)+'×'],
+  ['falloff',   '发光集中度',   1,    5,    .1,  3,    v=>v.toFixed(1)],
+  ['temperature','色温',        -.4,  .4,   .01, 0,    v=>(v>0?'+':'')+v.toFixed(2)],
+  ['halo',      '散射光晕',     0,    3,    .05, 1,    v=>v.toFixed(2)+'×'],
+  ['glow',      '辉光',         0,    3,    .05, 1,    v=>v.toFixed(2)+'×'],
+  '物理与背景',
+  ['relativity','相对论效应',   0,    1,    .01, 0,    v=>Math.round(v*100)+'%'],
+  ['stars',     '星空',         0,    2,    .05, 1,    v=>v.toFixed(2)+'×'],
+];
+// 预设只写和默认值不同的参数。
+const PRESETS={
+  '默认':{},
+  '侧视':{elevation:.5,distance:40,fov:34},
+  '俯视':{elevation:62,distance:38},
+  '电影构图':{elevation:-3,distance:22,roll:-62,yaw:-8,orbit:0},
+  '物理真实':{relativity:1,falloff:3.5,halo:.6,turbulence:.5},
+  '纯净':{turbulence:.15,dust:.2,grain:0,halo:.5},
+};
+const PARAMS=DEFS.filter(d=>typeof d!=='string');
+const DEFAULTS=Object.fromEntries(PARAMS.map(d=>[d[0],d[5]]));
+const p={...DEFAULTS};
+const inputs={};
+const ui={stats:true,gizmo:true};
+
+// ---------- 面板 ----------
+const rows=document.getElementById('rows');
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+rows.append(el('h3',null,'预设'));
+const presetBox=el('div','presets');rows.append(presetBox);
+for(const name of Object.keys(PRESETS)){
+  const b=el('button',null,name);b.onclick=()=>applyPreset(name);presetBox.append(b);
+}
+for(const d of DEFS){
+  if(typeof d==='string'){rows.append(el('h3',null,d));continue;}
+  const [key,name,min,max,step,def,fmt]=d;
+  const row=el('div','row');
+  row.innerHTML=`<label>${name}</label><output></output><input type="range" min="${min}" max="${max}" step="${step}" value="${def}">`;
+  const input=row.querySelector('input'),out=row.querySelector('output');
+  const paint=()=>{out.textContent=fmt(+input.value);input.style.setProperty('--p',((input.value-min)/(max-min)*100)+'%');};
+  input.addEventListener('input',()=>{p[key]=+input.value;paint();scheduleHash();});
+  inputs[key]={set(v){input.value=Math.max(min,Math.min(max,v));p[key]=+input.value;paint();}};
+  paint();rows.append(row);
+}
+rows.append(el('h3',null,'界面'));
+const toggles=el('div','toggles');rows.append(toggles);
+const toggle=(key,label)=>{const b=el('button',ui[key]?'on':'',label);b.onclick=()=>{ui[key]=!ui[key];b.classList.toggle('on',ui[key]);applyUi();};toggles.append(b);};
+toggle('stats','性能信息');toggle('gizmo','坐标轴');
+const tools=el('div','tools');rows.append(tools);
+const tool=(label,fn)=>{const b=el('button',null,label);b.onclick=fn;tools.append(b);};
+tool('截图',screenshot);tool('复制分享链接',copyLink);tool('提建议',()=>open(REPO+'/issues/new','_blank'));
+const hint=el('p','hint');
+hint.innerHTML='左键拖动：环绕　右键或 Shift 拖动：转动视线<br>滚轮：远近　双击：复位<br>'+
+  `<a href="versions/gargantua-kerr/">卡冈图亚 Kerr 版</a> · <a href="${REPO}" target="_blank">GitHub</a>`;
+rows.append(hint);
+
+function setAll(values){for(const d of PARAMS)inputs[d[0]].set(values[d[0]]??DEFAULTS[d[0]]);scheduleHash();}
+function applyPreset(name){orbitAngle=0;setAll({...DEFAULTS,...PRESETS[name]});toast('预设：'+name);}
+function applyUi(){
+  document.getElementById('stats').classList.toggle('hidden',!ui.stats);
+  document.getElementById('gizmo').classList.toggle('hidden',!ui.gizmo);
+}
+
+// ---------- 分享链接：参数写进地址栏 #，只记录与默认值不同的项 ----------
+let hashTimer=0;
+function scheduleHash(){clearTimeout(hashTimer);hashTimer=setTimeout(()=>{
+  const diff=PARAMS.filter(d=>p[d[0]]!==d[5]).map(d=>`${d[0]}=${+p[d[0]].toFixed(3)}`);
+  history.replaceState(null,'',diff.length?'#'+diff.join('&'):location.pathname+location.search);
+},250);}
+function readHash(){
+  const values={};
+  for(const pair of location.hash.slice(1).split('&')){const [k,v]=pair.split('=');if(k in DEFAULTS&&v!==undefined&&!isNaN(+v))values[k]=+v;}
+  return values;
+}
+async function copyLink(){
+  clearTimeout(hashTimer);scheduleHash();
+  await new Promise(r=>setTimeout(r,300));
+  try{await navigator.clipboard.writeText(location.href);toast('链接已复制，打开即可看到同样的画面');}
+  catch{toast('复制失败，请直接复制地址栏');}
+}
+function toast(text){const t=document.getElementById('toast');t.textContent=text;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1800);}
+
+// ---------- 渲染 ----------
+const canvas=document.getElementById('bh');
+let scene;
+try{scene=new Universe(canvas);}
+catch(e){document.getElementById('loading').textContent='无法启动：'+e.message+'（需要支持 WebGL2 的浏览器）';throw e;}
+document.getElementById('loading').remove();
+setAll({...DEFAULTS,...readHash()});
+applyUi();
+
+const FLOW_BASE=8,ORBIT_BASE=.018;
+let orbitAngle=0,drag=null,paused=false,last=[0,0],time=100,prev=performance.now();
+const cameraNow=()=>({...orbitCamera((p.azimuth*DEG)+orbitAngle,p.elevation*DEG,p.distance*Math.max(1,.9/(innerWidth/innerHeight)),p.yaw*DEG,p.pitch*DEG),
+  roll:p.roll*DEG,fov:p.fov});
+const look=()=>({inner:p.inner,outer:p.outer,thickness:p.thickness,turbulence:p.turbulence,dust:p.dust,grain:p.grain,
+  exposure:p.exposure,falloff:p.falloff,temperature:p.temperature,halo:p.halo,glow:p.glow,relativity:p.relativity,stars:p.stars});
+
+// 自适应渲染分辨率：用像素换速度，让帧率保持在 60 左右；迟滞避免来回跳。
+let scale=1,frameSum=0,frameCount=0;
+function adapt(ms){
+  frameSum+=ms;frameCount++;
+  if(frameCount<40)return;
+  const avg=frameSum/frameCount;frameSum=0;frameCount=0;
+  if(avg>18.5&&scale>.5)scale=Math.max(.5,scale-.1);
+  else if(avg<14&&scale<1)scale=Math.min(1,scale+.05);
+  scene.setRenderScale(scale);
+}
+
+// ---------- 性能信息 ----------
+const frameTimes=new Float32Array(75);let frameIndex=0,statTime=0,statFrames=0;
+const graph=document.getElementById('graph').getContext('2d');
+function updateStats(now,ms){
+  frameTimes[frameIndex++%frameTimes.length]=ms;statFrames++;
+  if(!ui.stats||now-statTime<500)return;
+  const fps=statFrames*1000/(now-statTime);statTime=now;statFrames=0;
+  document.getElementById('fps').textContent=fps.toFixed(0);
+  const w=Math.round(canvas.width*scene.renderScale),h=Math.round(canvas.height*scene.renderScale);
+  document.getElementById('statsText').innerHTML=`${(1000/fps).toFixed(1)} ms / 帧<br>渲染 ${w}×${h}（${Math.round(scene.renderScale*100)}%）`;
+  graph.clearRect(0,0,300,56);
+  graph.strokeStyle='rgba(255,255,255,.12)';graph.lineWidth=1;graph.beginPath();graph.moveTo(0,56-16.7*1.4);graph.lineTo(300,56-16.7*1.4);graph.stroke();
+  graph.strokeStyle='#e9c98a';graph.lineWidth=2;graph.beginPath();
+  for(let i=0;i<frameTimes.length;i++){const v=frameTimes[(frameIndex+i)%frameTimes.length];const x=i*4,y=56-Math.min(54,v*1.4);i?graph.lineTo(x,y):graph.moveTo(x,y);}
+  graph.stroke();
+}
+
+// ---------- 坐标轴：按当前相机朝向投影世界坐标的 X/Y/Z ----------
+const gz=document.getElementById('gizmo').getContext('2d');
+function drawGizmo(cam){
+  if(!ui.gizmo)return;
+  const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const norm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l);};
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const f=norm(sub(cam.target,cam.position)),r=norm(cross(f,cam.up)),u=cross(r,f);
+  const c=Math.cos(cam.roll),s=Math.sin(cam.roll);
+  const axes=[['X',[1,0,0],'#ff6b5e'],['Y',[0,1,0],'#7fd67a'],['Z',[0,0,1],'#6aa8ff']]
+    .map(([n,e,col])=>{const rx=dot(e,r),ry=dot(e,u);return {n,col,x:c*rx-s*ry,y:s*rx+c*ry,z:dot(e,f)};})
+    .sort((a,b)=>b.z-a.z);
+  gz.clearRect(0,0,168,168);
+  gz.fillStyle='rgba(18,18,20,.55)';gz.beginPath();gz.arc(84,84,80,0,Math.PI*2);gz.fill();
+  for(const a of axes){
+    const x=84+a.x*54,y=84-a.y*54;
+    gz.globalAlpha=a.z>0?.45:1;gz.strokeStyle=a.col;gz.lineWidth=4;gz.beginPath();gz.moveTo(84,84);gz.lineTo(x,y);gz.stroke();
+    gz.fillStyle=a.col;gz.beginPath();gz.arc(x,y,13,0,Math.PI*2);gz.fill();
+    gz.fillStyle='#111';gz.font='600 15px -apple-system,system-ui,sans-serif';gz.textAlign='center';gz.textBaseline='middle';gz.fillText(a.n,x,y+1);
+  }
+  gz.globalAlpha=1;
+}
+
+function frame(now){
+  const ms=now-prev;adapt(ms);updateStats(now,ms);
+  const dt=Math.min(.05,ms/1000);prev=now;
+  if(!paused){
+    time+=dt*FLOW_BASE*p.flow;
+    if(!drag)orbitAngle+=dt*ORBIT_BASE*p.orbit;
+  }
+  const cam=cameraNow();
+  scene.render(time,cam,look());
+  drawGizmo(cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// 截图：同一帧内渲染后立即读出画布（无需 preserveDrawingBuffer）。
+function screenshot(){
+  const old=scene.renderScale;scene.setRenderScale(1);
+  scene.render(time,cameraNow(),look());
+  canvas.toBlob(blob=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download=`event-horizon-${Date.now()}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    scene.setRenderScale(old);toast('已保存截图');
+  },'image/png');
+}
+
+// ---------- 交互 ----------
+addEventListener('resize',()=>scene.resize());
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{
+  drag=e.button===2||e.shiftKey?'look':'orbit';
+  last=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);document.body.classList.add('dragging');
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];
+  if(drag==='orbit'){
+    let a=p.azimuth-dx*.34;a=((a+180)%360+360)%360-180;inputs.azimuth.set(a);
+    inputs.elevation.set(p.elevation+dy*.23);
+  }else{
+    const k=p.fov/innerHeight;
+    inputs.yaw.set(p.yaw+dx*k);inputs.pitch.set(p.pitch-dy*k);
+  }
+  scheduleHash();
+});
+const stop=()=>{drag=null;document.body.classList.remove('dragging');};
+canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+canvas.addEventListener('wheel',e=>{e.preventDefault();inputs.distance.set(p.distance*Math.exp(e.deltaY*.001));scheduleHash();},{passive:false});
+
+function reset(){applyPreset('默认');}
+canvas.addEventListener('dblclick',reset);
+document.getElementById('reset').onclick=reset;
+const pauseBtn=document.getElementById('pause');
+pauseBtn.onclick=()=>{paused=!paused;pauseBtn.textContent=paused?'播放':'暂停';};
+const panel=document.getElementById('panel'),fold=document.getElementById('fold');
+fold.onclick=()=>{panel.classList.toggle('collapsed');fold.textContent=panel.classList.contains('collapsed')?'展开':'收起';};
+</script>
+</body>
+</html>

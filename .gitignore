@@ -1,0 +1,3 @@
+.DS_Store
+# Original 38 MB source texture; the repo ships a 4096px JPEG instead.
+assets/disk-flow-refined.png
