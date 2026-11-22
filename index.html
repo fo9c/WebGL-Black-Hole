@@ -150,7 +150,7 @@ const tool=(label,fn)=>{const b=el('button',null,label);b.onclick=fn;tools.appen
 tool('截图',screenshot);tool('复制分享链接',copyLink);tool('提建议',()=>open(REPO+'/issues/new','_blank'));
 const hint=el('p','hint');
 hint.innerHTML='左键拖动：环绕　右键或 Shift 拖动：转动视线<br>滚轮：远近　双击：复位<br>'+
-  `<a href="versions/gargantua-kerr/">卡冈图亚 Kerr 版</a> · <a href="${REPO}" target="_blank">GitHub</a>`;
+  `<a href="${REPO}" target="_blank">GitHub</a>`;
 rows.append(hint);
 
 function setAll(values){for(const d of PARAMS)inputs[d[0]].set(values[d[0]]??DEFAULTS[d[0]]);scheduleHash();}

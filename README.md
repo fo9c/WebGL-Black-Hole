@@ -34,7 +34,6 @@ Two files, zero dependencies, no build step. Light really bends around the hole,
 - **散射光晕**：沿弯曲光线积分的稀薄日冕，在阴影边缘聚成光晕。
 - **22 个可调参数 + 6 个预设**，参数会写进网址，**复制链接就能把你的画面分享给别人**。
 - **自适应分辨率**，帧率面板、坐标轴、一键截图。
-- 附带一个 **卡冈图亚 Kerr 自转版**（`versions/gargantua-kerr/`）。
 
 - **Real light bending** — one ray per pixel, integrated exactly with the Schwarzschild Binet equation. The lensed arc over the top, the secondary image underneath and the photon ring are all emergent.
 - **Volumetric disk** — Gaussian vertical profile, creased turbulence, ragged thickness and dusty grain; only the inner disk glows, the outer disk is lit dust.
@@ -42,7 +41,6 @@ Two files, zero dependencies, no build step. Light really bends around the hole,
 - **Scattered glow** from a thin corona integrated along the bent rays.
 - **22 parameters, 6 presets, shareable URLs** — every setting lives in the URL hash.
 - **Adaptive resolution**, FPS overlay, axis gizmo, one-click screenshots.
-- Bonus: a **Kerr (spinning) Gargantua variant** in `versions/gargantua-kerr/`.
 
 ## 开始使用 · Quick start
 
@@ -111,7 +109,6 @@ let t = 0;
 index.html                 页面、参数面板、交互
 scene.js                   渲染器（着色器 + WebGL2 管线）
 serve.mjs                  零依赖本地服务器
-versions/gargantua-kerr/   卡冈图亚 Kerr 自转版
 docs/                      README 配图
 ```
 
