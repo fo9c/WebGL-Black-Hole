@@ -187,6 +187,8 @@ catch(e){document.getElementById('loading').textContent='无法启动：'+e.mess
 document.getElementById('loading').remove();
 setAll({...DEFAULTS,...readHash()});
 applyUi();
+// 在同一页面里粘贴或点击分享链接时（只有 # 变化，不会重新加载），也套用参数。
+addEventListener('hashchange',()=>setAll({...DEFAULTS,...readHash()}));
 
 const FLOW_BASE=8,ORBIT_BASE=.018;
 let orbitAngle=0,drag=null,paused=false,last=[0,0],time=100,prev=performance.now();
@@ -211,6 +213,7 @@ const frameTimes=new Float32Array(75);let frameIndex=0,statTime=0,statFrames=0;
 const graph=document.getElementById('graph').getContext('2d');
 function updateStats(now,ms){
   frameTimes[frameIndex++%frameTimes.length]=ms;statFrames++;
+  if(!statTime){statTime=now;statFrames=0;return;}  // 第一帧只开始计时，不把加载时间算进帧率
   if(!ui.stats||now-statTime<500)return;
   const fps=statFrames*1000/(now-statTime);statTime=now;statFrames=0;
   document.getElementById('fps').textContent=fps.toFixed(0);
