@@ -3,18 +3,18 @@
 <a href="README.md"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-%E5%BD%93%E5%89%8D-e9a54a?style=for-the-badge" alt="简体中文"></a>
 <a href="README.en.md"><img src="https://img.shields.io/badge/English-%E5%88%87%E6%8D%A2-2b2b2b?style=for-the-badge" alt="English"></a>
 
-# Event Horizon
+# WebGL Black Hole
 
 **打开网页就能玩的实时黑洞**
 
-[![在线体验](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-Live_demo-e9a54a?style=flat-square)](https://fo9c.github.io/event-horizon/)
+[![在线体验](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-Live_demo-e9a54a?style=flat-square)](https://fo9c.github.io/WebGL-Black-Hole/)
 [![参数详解](https://img.shields.io/badge/%E5%8F%82%E6%95%B0%E8%AF%A6%E8%A7%A3-22_%E9%A1%B9-5a5a5a?style=flat-square)](docs/PARAMETERS.md)
 ![WebGL2](https://img.shields.io/badge/WebGL2-shader-5a5a5a?style=flat-square)
 ![零依赖](https://img.shields.io/badge/dependencies-0-5a5a5a?style=flat-square)
 ![体积](https://img.shields.io/badge/size-~50_KB-5a5a5a?style=flat-square)
 [![MIT](https://img.shields.io/badge/license-MIT-5a5a5a?style=flat-square)](LICENSE)
 
-<a href="https://fo9c.github.io/event-horizon/"><img src="docs/hero.jpg" alt="Event Horizon" width="100%"></a>
+<a href="https://fo9c.github.io/WebGL-Black-Hole/"><img src="docs/hero.jpg" alt="WebGL Black Hole" width="100%"></a>
 
 </div>
 
@@ -39,11 +39,11 @@
 
 ## 开始使用
 
-直接打开 **[在线演示](https://fo9c.github.io/event-horizon/)**，或者在本地运行：
+直接打开 **[在线演示](https://fo9c.github.io/WebGL-Black-Hole/)**，或者在本地运行：
 
 ```bash
-git clone https://github.com/fo9c/event-horizon.git
-cd event-horizon
+git clone https://github.com/fo9c/WebGL-Black-Hole.git
+cd WebGL-Black-Hole
 node serve.mjs        # 然后打开 http://127.0.0.1:4179
 ```
 
@@ -110,7 +110,7 @@ docs/              README 配图、参数详解
 
 这是一个追求**轻量、点开即用**的小项目，欢迎任何建议：
 
-- 在页面里调出你喜欢的画面，点 **「复制分享链接」**，贴到 [Issues](https://github.com/fo9c/event-horizon/issues) 里说说你的想法；
+- 在页面里调出你喜欢的画面，点 **「复制分享链接」**，贴到 [Issues](https://github.com/fo9c/WebGL-Black-Hole/issues) 里说说你的想法；
 - 发现 bug 或画面瑕疵，附上分享链接和截图最好；
 - 想加功能（自转黑洞、WebGPU、更多预设……），欢迎提 PR。
 

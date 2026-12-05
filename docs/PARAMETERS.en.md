@@ -5,7 +5,7 @@
 
 # Parameter guide
 
-[← Back to README](../README.en.md) · [Live demo](https://fo9c.github.io/event-horizon/)
+[← Back to README](../README.en.md) · [Live demo](https://fo9c.github.io/WebGL-Black-Hole/)
 
 </div>
 
@@ -293,13 +293,13 @@ Click to open each look directly:
 
 | Look | Settings | Open |
 |---|---|---|
-| *Interstellar* still | cinematic framing + full dust | [open](https://fo9c.github.io/event-horizon/#orbit=0&elevation=-3&distance=22&yaw=-8&roll=-62&dust=1&halo=1.2) |
-| Razor edge-on | elevation 0.5°, thin disk | [open](https://fo9c.github.io/event-horizon/#orbit=0&elevation=0.5&distance=40&fov=34&thickness=0.4) |
-| Relativistic crescent (M87*-like) | 30° view + relativity | [open](https://fo9c.github.io/event-horizon/#orbit=0&elevation=30&outer=12&thickness=0.4&turbulence=0.3&falloff=3.5&relativity=1) |
-| Pure lens | small disk, no turbulence, bright stars | [open](https://fo9c.github.io/event-horizon/#orbit=0&outer=9&turbulence=0&grain=0&halo=0.4&stars=2) |
-| White-hot sci-fi | warmer temperature, stronger halo | [open](https://fo9c.github.io/event-horizon/#temperature=0.3&halo=1.6&glow=1.5&exposure=1.5) |
+| *Interstellar* still | cinematic framing + full dust | [open](https://fo9c.github.io/WebGL-Black-Hole/#orbit=0&elevation=-3&distance=22&yaw=-8&roll=-62&dust=1&halo=1.2) |
+| Razor edge-on | elevation 0.5°, thin disk | [open](https://fo9c.github.io/WebGL-Black-Hole/#orbit=0&elevation=0.5&distance=40&fov=34&thickness=0.4) |
+| Relativistic crescent (M87*-like) | 30° view + relativity | [open](https://fo9c.github.io/WebGL-Black-Hole/#orbit=0&elevation=30&outer=12&thickness=0.4&turbulence=0.3&falloff=3.5&relativity=1) |
+| Pure lens | small disk, no turbulence, bright stars | [open](https://fo9c.github.io/WebGL-Black-Hole/#orbit=0&outer=9&turbulence=0&grain=0&halo=0.4&stars=2) |
+| White-hot sci-fi | warmer temperature, stronger halo | [open](https://fo9c.github.io/WebGL-Black-Hole/#temperature=0.3&halo=1.6&glow=1.5&exposure=1.5) |
 
-Found a look you like? Press “复制分享链接” (copy share link) on the page and share it in the [issues](https://github.com/fo9c/event-horizon/issues).
+Found a look you like? Press “复制分享链接” (copy share link) on the page and share it in the [issues](https://github.com/fo9c/WebGL-Black-Hole/issues).
 
 <a id="performance"></a>
 ## Performance tips

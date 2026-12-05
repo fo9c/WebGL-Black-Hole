@@ -3,18 +3,18 @@
 <a href="README.md"><img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-Switch-2b2b2b?style=for-the-badge" alt="简体中文"></a>
 <a href="README.en.md"><img src="https://img.shields.io/badge/English-current-e9a54a?style=for-the-badge" alt="English"></a>
 
-# Event Horizon
+# WebGL Black Hole
 
 **A real-time black hole you can open in a browser tab**
 
-[![Live demo](https://img.shields.io/badge/Live_demo-open-e9a54a?style=flat-square)](https://fo9c.github.io/event-horizon/)
+[![Live demo](https://img.shields.io/badge/Live_demo-open-e9a54a?style=flat-square)](https://fo9c.github.io/WebGL-Black-Hole/)
 [![Parameters](https://img.shields.io/badge/Parameters-22_explained-5a5a5a?style=flat-square)](docs/PARAMETERS.en.md)
 ![WebGL2](https://img.shields.io/badge/WebGL2-shader-5a5a5a?style=flat-square)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-5a5a5a?style=flat-square)
 ![Size](https://img.shields.io/badge/size-~50_KB-5a5a5a?style=flat-square)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5a5a5a?style=flat-square)](LICENSE)
 
-<a href="https://fo9c.github.io/event-horizon/"><img src="docs/hero.jpg" alt="Event Horizon" width="100%"></a>
+<a href="https://fo9c.github.io/WebGL-Black-Hole/"><img src="docs/hero.jpg" alt="WebGL Black Hole" width="100%"></a>
 
 </div>
 
@@ -39,11 +39,11 @@ Two files, zero dependencies, no build step. Light really bends around the hole,
 
 ## Quick start
 
-Open the **[live demo](https://fo9c.github.io/event-horizon/)**, or run it locally:
+Open the **[live demo](https://fo9c.github.io/WebGL-Black-Hole/)**, or run it locally:
 
 ```bash
-git clone https://github.com/fo9c/event-horizon.git
-cd event-horizon
+git clone https://github.com/fo9c/WebGL-Black-Hole.git
+cd WebGL-Black-Hole
 node serve.mjs        # then open http://127.0.0.1:4179
 ```
 
@@ -112,7 +112,7 @@ docs/              README images, parameter guide
 
 This is a small project that aims to stay **light and instantly runnable**. Suggestions are very welcome:
 
-- tune a view you like, press **“复制分享链接” (copy share link)** and post it in an [issue](https://github.com/fo9c/event-horizon/issues) with your idea;
+- tune a view you like, press **“复制分享链接” (copy share link)** and post it in an [issue](https://github.com/fo9c/WebGL-Black-Hole/issues) with your idea;
 - for bugs or visual glitches, a share link plus a screenshot helps most;
 - feature PRs (spinning black hole, WebGPU, more presets…) are welcome.
 

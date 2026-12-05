@@ -5,7 +5,7 @@
 
 # 参数详解
 
-[← 返回首页](../README.md) · [在线体验](https://fo9c.github.io/event-horizon/)
+[← 返回首页](../README.md) · [在线体验](https://fo9c.github.io/WebGL-Black-Hole/)
 
 </div>
 
@@ -293,13 +293,13 @@
 
 | 画面 | 怎么调 | 打开 |
 |---|---|---|
-| 《星际穿越》剧照风 | 电影构图 + 满尘埃 | [打开](https://fo9c.github.io/event-horizon/#orbit=0&elevation=-3&distance=22&yaw=-8&roll=-62&dust=1&halo=1.2) |
-| 刀锋平视 | 俯仰角 0.5°、薄盘 | [打开](https://fo9c.github.io/event-horizon/#orbit=0&elevation=0.5&distance=40&fov=34&thickness=0.4) |
-| 相对论月牙（类似 M87*） | 30° 俯视 + 相对论效应 | [打开](https://fo9c.github.io/event-horizon/#orbit=0&elevation=30&outer=12&thickness=0.4&turbulence=0.3&falloff=3.5&relativity=1) |
-| 纯净透镜 | 小盘、无湍流、亮星空 | [打开](https://fo9c.github.io/event-horizon/#orbit=0&outer=9&turbulence=0&grain=0&halo=0.4&stars=2) |
-| 炽白科幻 | 色温偏高、光晕加强 | [打开](https://fo9c.github.io/event-horizon/#temperature=0.3&halo=1.6&glow=1.5&exposure=1.5) |
+| 《星际穿越》剧照风 | 电影构图 + 满尘埃 | [打开](https://fo9c.github.io/WebGL-Black-Hole/#orbit=0&elevation=-3&distance=22&yaw=-8&roll=-62&dust=1&halo=1.2) |
+| 刀锋平视 | 俯仰角 0.5°、薄盘 | [打开](https://fo9c.github.io/WebGL-Black-Hole/#orbit=0&elevation=0.5&distance=40&fov=34&thickness=0.4) |
+| 相对论月牙（类似 M87*） | 30° 俯视 + 相对论效应 | [打开](https://fo9c.github.io/WebGL-Black-Hole/#orbit=0&elevation=30&outer=12&thickness=0.4&turbulence=0.3&falloff=3.5&relativity=1) |
+| 纯净透镜 | 小盘、无湍流、亮星空 | [打开](https://fo9c.github.io/WebGL-Black-Hole/#orbit=0&outer=9&turbulence=0&grain=0&halo=0.4&stars=2) |
+| 炽白科幻 | 色温偏高、光晕加强 | [打开](https://fo9c.github.io/WebGL-Black-Hole/#temperature=0.3&halo=1.6&glow=1.5&exposure=1.5) |
 
-调出好看的画面，欢迎点页面里的「复制分享链接」，贴到 [Issues](https://github.com/fo9c/event-horizon/issues) 分享给大家。
+调出好看的画面，欢迎点页面里的「复制分享链接」，贴到 [Issues](https://github.com/fo9c/WebGL-Black-Hole/issues) 分享给大家。
 
 <a id="performance"></a>
 ## 性能提示
